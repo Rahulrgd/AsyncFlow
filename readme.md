@@ -33,3 +33,11 @@ This reactive web application demonstrates the power of asynchronous programming
 2. Set up your MySQL database and configure the connection in `application.properties`.
 3. Build and run the application.
 4. Access the APIs and observe the asynchronous behavior.
+## Configuration
+
+Database credentials are read from environment variables (nothing is hardcoded):
+
+```bash
+export DB_USERNAME=root        # optional, defaults to root
+export DB_PASSWORD=<your-mysql-password>
+```
