@@ -1,21 +1,12 @@
 package com.project.reactive_web.student;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Table;
 
-@Data
-@AllArgsConstructor
-@Builder
 @Table("student")
-public class Student {
+public record Student(@Id Long id, String firstname, String lastname, int age) {
 
-  @Id
-  private Long id;
-  private String firstname;
-  private String lastname;
-  private int age;
-
+    static Student from(StudentRequest request) {
+        return new Student(null, request.firstname(), request.lastname(), request.age());
+    }
 }

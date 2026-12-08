@@ -1,6 +1,8 @@
 package com.project.reactive_web.student;
 
-import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -12,39 +14,52 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping("/api/v1/students")
-@RequiredArgsConstructor
 public class StudentController {
 
-  private final StudentService service;
+    private final StudentService service;
 
-  @GetMapping(produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-  public Flux<Student> findAll() {
-    return service.findAll();
-  }
+    public StudentController(StudentService service) {
+        this.service = service;
+    }
 
-  @GetMapping("/{id}")
-  public Mono<Student> findById(@PathVariable Long id) {
-    return service.findById(id);
-  }
+    /** All students as one JSON array. */
+    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    public Flux<Student> findAll() {
+        return service.findAll();
+    }
 
-  @PostMapping
-  @ResponseStatus(HttpStatus.CREATED)
-  public Mono<Student> create(@RequestBody StudentRequest request) {
-    return service.save(request);
-  }
+    /** All students as server-sent events, one event per student as soon as it is ready. */
+    @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<Student> stream() {
+        return service.stream();
+    }
 
-  @GetMapping("/filter")
-  public Flux<Student> findByAuthor(@RequestParam String name) {
-    return service.findByFirstname(name);
-  }
+    @GetMapping("/{id}")
+    public Mono<Student> findById(@PathVariable Long id) {
+        return service.findById(id);
+    }
 
-  @DeleteMapping("/{id}")
-  public void deleteById(@PathVariable Long id) {
-    service.deleteById(id);
-  }
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Mono<Student> create(@Valid @RequestBody StudentRequest request) {
+        return service.create(request);
+    }
+
+    @GetMapping("/search")
+    public Flux<Student> search(@RequestParam @NotBlank String name) {
+        return service.searchByFirstname(name);
+    }
+
+    /** Returns only after the row is deleted: 204, or 404 if it never existed. */
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public Mono<Void> deleteById(@PathVariable Long id) {
+        return service.deleteById(id);
+    }
 }

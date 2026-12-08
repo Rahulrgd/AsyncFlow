@@ -1,12 +1,20 @@
 spring:
-    application:
-        name : reactive-web
+  application:
+    name: asyncflow
 
-    r2dbc:
-        url: r2dbc:mysql://localhost:3306/db7
-        username: ${DB_USERNAME:root}
-        password: ${DB_PASSWORD}
-    flyway:
-        url: jdbc:mysql://localhost:3306/db7
-        user: ${DB_USERNAME:root}
-        password: ${DB_PASSWORD}
+  # The app talks to MySQL only through R2DBC (non-blocking).
+  r2dbc:
+    url: ${DB_R2DBC_URL:r2dbc:mysql://localhost:3306/asyncflow}
+    username: ${DB_USERNAME:asyncflow}
+    password: ${DB_PASSWORD}
+
+  # Flyway has no R2DBC support, so migrations use a plain JDBC connection,
+  # once, at startup, before the app takes traffic.
+  flyway:
+    url: ${DB_JDBC_URL:jdbc:mysql://localhost:3306/asyncflow}
+    user: ${DB_USERNAME:asyncflow}
+    password: ${DB_PASSWORD}
+
+app:
+  # Pause between items on /stream, to make streaming visible (a stand-in for slow work per item).
+  stream-delay: ${STREAM_DELAY:1s}

@@ -1,0 +1,15 @@
+# Local development database. The passwords are for this container only.
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root-local-only
+      MYSQL_DATABASE: asyncflow
+      MYSQL_USER: asyncflow
+      MYSQL_PASSWORD: asyncflow-local-only
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot-local-only"]
+      interval: 5s
+      retries: 20
